@@ -17,10 +17,6 @@
           <div class="col-sm-3">
             <div class="md-form mt-0">
               <select id="exchange" name="exchange" class="form-control">
-                <option value="BSE">BSE</option>
-                <option value="NSE">NSE</option>
-                <option value="NASDAQ">NASDAQ</option>
-                <option value="NYSE">NYSE</option>
               </select>
             </div>
           </div>
@@ -54,6 +50,18 @@
         </div>
 
         <div class="form-group row">
+          <label for="conversion_rate" class="col-sm-3 col-form-label">Conversion Rate</label>
+          <div class="col-sm-3">
+            <div class="md-form mt-0">
+              <input type="number" id="conversion_rate" name="conversion_rate" value="{{conversion_rate}}" step="0.001">
+            </div>
+          </div>
+          <div class="col-sm-3">
+            <button type="submit" class="btn btn-primary" id="fetch" name="fetch">Fetch</button>
+          </div>
+        </div>
+
+        <div class="form-group row">
           <label for="trans_type" class="col-sm-3 col-form-label">Transaction Type</label>
           <div class="col-sm-3">
             <div class="md-form mt-0">
@@ -69,7 +77,7 @@
           <label for="price" class="col-sm-3 col-form-label">Price</label>
           <div class="col-sm-3">
             <div class="md-form mt-0">
-              <input type="number" id="price" name="price" value="{{price}}" step="0.01">
+              <input type="number" id="price" name="price" value="{{price}}" step="0.000001">
             </div>
           </div>
         </div>
@@ -78,16 +86,7 @@
           <label for="quantity" class="col-sm-3 col-form-label">Quantity</label>
           <div class="col-sm-3">
             <div class="md-form mt-0">
-              <input type="number" id="quantity" name="quantity" value="{{quantity}}">
-            </div>
-          </div>
-        </div>
-
-        <div class="form-group row">
-          <label for="conversion_rate" class="col-sm-3 col-form-label">Conversion Rate</label>
-          <div class="col-sm-3">
-            <div class="md-form mt-0">
-              <input type="number" id="conversion_rate" name="conversion_rate" value="{{conversion_rate}}" step="0.01">
+              <input type="number" id="quantity" name="quantity" value="{{quantity}}" step="0.000001">
             </div>
           </div>
         </div>
@@ -96,7 +95,7 @@
           <label for="trans_price" class="col-sm-3 col-form-label">Transaction Price</label>
           <div class="col-sm-3">
             <div class="md-form mt-0">
-              <input type="number" id="trans_price" name="trans_price" value="{{trans_price}}" step="0.01"> 
+              <input type="number" id="trans_price" name="trans_price" value="{{trans_price}}" step="0.000001"> 
             </div>
           </div>
         </div>
@@ -160,6 +159,23 @@
       // add opt to end of select box (sel)
       userdropdown.appendChild(opt);
     }
+    var exchange = '{{exchange|safe}}';
+    var exchdropdown = document.getElementById('exchange');
+    var exchs = ['BSE', 'NSE', 'NASDAQ', 'NYSE'];
+    exchs.forEach(function(item, index, array) {
+      console.log(item, index)
+      var opt = document.createElement('option');
+      opt.appendChild( document.createTextNode(item) );
+      opt.value = item;
+      if (exchange != '') {
+        if (item == exchange) {
+          opt.selected = true;
+        }
+      }
+      exchdropdown.appendChild(opt);
+    })
+    setExchangePrice();
+
     $("#price").change(function () {
       setTransPrice();
     });
@@ -170,17 +186,28 @@
       setTransPrice();
     });
     $("#exchange").change(function () {
+      setExchangePrice();
+    });
+    $("#trans_date").change(function () {
+      setExchangePrice();
+    });
+    function setExchangePrice() {
       var exchangeElem = document.getElementById("exchange");
       var exchange = exchangeElem.value
       console.log(exchange)
       var conversionRateElem = document.getElementById("conversion_rate");
+      document.getElementById('fetch').disabled=true;
       if (exchange == 'BSE' || exchange=='NSE') {
-        conversionRateElem.value = 1
+        conversionRateElem.value = 1;
       } else {
-        conversionRateElem.value = ''
+        var dateElem = document.getElementById("trans_date");
+        dateVal = dateElem.value;
+        if (dateVal !='') {
+          document.getElementById('fetch').disabled=false;
+        }
       }
       setTransPrice();
-    });
+    }
     function setTransPrice(){
       var priceElem = document.getElementById("price");
       var price = priceElem.value
@@ -195,8 +222,12 @@
         totalPrice = quantity*price*conversionRate
         console.log(totalPrice)
         totalPriceElem = document.getElementById("trans_price")
-        totalPriceElem.value = totalPrice
+        totalPriceElem.value = precise(totalPrice)
       }  
+    }
+    function precise(num) {
+      //return Number.parseFloat(x).toPrecision(prec);
+      return Math.round((num + Number.EPSILON) * 1000000) / 1000000
     }
   </script>
 {% endblock %}
