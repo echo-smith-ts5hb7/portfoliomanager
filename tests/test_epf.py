@@ -109,7 +109,7 @@ def add_epf(driver, epf):
     select2 = Select(driver.find_element(By.ID, 'id_goal'))
     g = get_goal(epf["goal"])
     print(f'selecting goal {g["name"]}')
-    time.sleep(20)
+    time.sleep(3)
     select2.select_by_visible_text(g["name"])
 
     # select by value 
