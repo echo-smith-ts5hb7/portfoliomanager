@@ -71,6 +71,9 @@ class FdInterface:
     def get_goal_yearly_contrib(self, goal_id, yr):
         st_date = datetime.date(year=yr, day=1, month=1)
         end_date = datetime.date(year=yr, day=31, month=12)
+        today = datetime.date.today()
+        if end_date > today:
+            end_date = today
         cash_flows = list()
         contrib = 0
         deduct = 0
